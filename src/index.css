@@ -17,6 +17,8 @@
   --color-green-dark: #23803f; /* button underside */
   --color-cyan: #4fe3f2;
   --color-coral: #ff7a7f;
+  --color-orange: #ff9a4d; /* Krillion */
+  --color-purple: #b794ff; /* Connections */
   --color-gold: #d9b44a; /* only the Wordle icon's middle tile */
 }
 
@@ -91,7 +93,8 @@ button:not(:disabled) {
   cursor: pointer;
 }
 
-:focus-visible {
+/* Text fields turn their own frame green instead (see inputClass and SubmitPanel). */
+:focus-visible:not(input, textarea) {
   outline: 3px solid var(--color-fg);
   outline-offset: 4px;
 }

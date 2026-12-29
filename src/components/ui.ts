@@ -5,7 +5,7 @@ export const panelClass = 'pixel-box bg-panel';
 export const coralBox = '[--box:var(--color-coral)]';
 
 export const inputClass =
-  'block min-h-12 w-full min-w-0 bg-ink px-3.5 text-fg shadow-[inset_0_0_0_2px_var(--color-edge)] placeholder:text-muted';
+  'block min-h-12 w-full min-w-0 bg-ink px-3.5 text-fg shadow-[inset_0_0_0_2px_var(--color-edge)] outline-none placeholder:text-muted focus:shadow-[inset_0_0_0_3px_var(--color-green)]';
 
 export const buttonClass =
   'inline-flex min-h-13 items-center justify-center bg-green px-6 font-pixel text-sm text-ink uppercase shadow-[0_6px_0_var(--color-green-dark)] hover:brightness-110 active:translate-y-1 active:shadow-[0_2px_0_var(--color-green-dark)] disabled:cursor-not-allowed disabled:opacity-40';

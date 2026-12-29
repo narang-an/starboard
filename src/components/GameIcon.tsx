@@ -10,7 +10,7 @@ export function GameIcon({ gameId }: { gameId: string }) {
     case 'connections':
       return <ConnectionsIcon />;
     case 'krillion':
-      return <Sprite name="shrimp" className={`${SIZE} text-green`} />;
+      return <Sprite name="shrimp" className="text-[8px] text-orange md:text-[10px]" />;
     default:
       return <Sprite name="ship" className={`${SIZE} text-fg`} />;
   }
@@ -49,7 +49,7 @@ function WordleIcon() {
 
 const CONNECTIONS_ROWS = [
   ['#', 'text-coral'],
-  ['%', 'text-green'],
+  ['%', 'text-purple'],
   ['@', 'text-cyan'],
   ['=', 'text-fg'],
 ] as const;

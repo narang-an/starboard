@@ -3,7 +3,7 @@ import { banner, bar, ordinal, pixels } from './ascii';
 
 describe('pixels', () => {
   it('doubles each pixel and trims trailing space', () => {
-    expect(pixels(['#.o.', '.#..'], '@')).toBe('@@  ()\n  @@');
+    expect(pixels(['#.o.', '.#-.'], '@')).toBe('@@  ()\n  @@::');
   });
 });
 

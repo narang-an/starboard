@@ -1,7 +1,7 @@
 const COLORS: Record<string, string> = {
-  wordle: 'text-cyan',
-  connections: 'text-coral',
-  krillion: 'text-green',
+  wordle: 'text-green',
+  connections: 'text-purple',
+  krillion: 'text-orange',
 };
 
 /** Text color class for a game's name and scores. */

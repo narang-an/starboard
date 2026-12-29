@@ -1,9 +1,9 @@
 /**
  * ASCII pixel art. Sprites are drawn one character per pixel (`#` filled,
- * `o` an eye, `.` empty) and rendered two characters wide so pixels come out square.
+ * `-` shaded, `o` an eye, `.` empty) and rendered two characters wide so pixels come out square.
  */
 export function pixels(rows: readonly string[], fill = '#'): string {
-  const cell: Record<string, string> = { '#': fill + fill, o: '()', '.': '  ' };
+  const cell: Record<string, string> = { '#': fill + fill, '-': '::', o: '()', '.': '  ' };
   return rows.map((row) => [...row].map((c) => cell[c] ?? '  ').join('').trimEnd()).join('\n');
 }
 
@@ -68,10 +68,22 @@ export const SPRITES = {
     ['##.........##', '#.#.......#.#', '.##..#.#..##.', '..##.#.#.##..', '...#######...', '..##o###o##..', '.###########.', '#.#########.#', '..#.#...#.#..', '.#..#...#..#.'],
     '%',
   ),
-  shrimp: pixels(
-    ['.........#.#', '..#####.#.#.', '.#######o#..', '###..######.', '##....####..', '##...#.#.#..', '.##.#.#.#...', '#.##........', '##..........'],
-    '=',
-  ),
+  shrimp: pixels([
+    '#....#.........',
+    '.#....#.####...',
+    '..#..######-##.',
+    '...######-##-##',
+    '..##o###-##-###',
+    '.#######-#-##-#',
+    '...####-..#--##',
+    '..#.#.#...#####',
+    '.#.#.#...-####.',
+    '..##....###-#..',
+    '..###.##-###...',
+    '....######.....',
+    '..###.##.......',
+    '..##...........',
+  ]),
   player: pixels(['..###..', '..###..', '.#####.', '#.###.#', '..###..', '..#.#..', '.##.##.']),
 };
 

@@ -71,7 +71,7 @@ export function SubmitPanel() {
         })}
       </ul>
 
-      <div className={panelClass}>
+      <div className={`${panelClass} focus-within:[--box:var(--color-green)]`}>
         <label htmlFor="paste" className="block px-4 pt-3 text-muted md:px-6 md:pt-5">
           paste your share text<span className="hidden md:inline">, one game or several</span>
         </label>
@@ -83,7 +83,8 @@ export function SubmitPanel() {
             if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && rows.length > 0) onSubmit();
           }}
           rows={7}
-          className="block w-full resize-none bg-transparent px-4 pt-2 pb-3 text-fg md:px-6 md:pb-5"
+          spellCheck={false}
+          className="block w-full resize-none bg-transparent outline-none px-4 pt-2 pb-3 text-fg md:px-6 md:pb-5"
         />
         {entries.length > 0 && (
           <ul
