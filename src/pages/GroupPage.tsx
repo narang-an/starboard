@@ -143,9 +143,6 @@ export function GroupPage() {
           onChange={(v) => setParam('view', v)}
           className="hidden md:flex"
         />
-        <button type="button" onClick={copyInvite} className={`${secondaryButtonClass} text-xl md:hidden`}>
-          {copied ? 'copied!' : 'copy invite link'}
-        </button>
       </div>
 
       {scores.isError ? (
@@ -179,7 +176,7 @@ export function GroupPage() {
         <Link to="/" className={`${buttonClass} max-md:hidden`}>
           add scores
         </Link>
-        <button type="button" onClick={copyInvite} className={`${secondaryButtonClass} max-md:hidden md:min-h-13`}>
+        <button type="button" onClick={copyInvite} className={`${secondaryButtonClass} min-h-13 max-md:w-full`}>
           {copied ? 'copied!' : 'copy invite link'}
         </button>
         <button type="button" onClick={onLeave} disabled={leave.isPending} className={quietButtonClass}>
