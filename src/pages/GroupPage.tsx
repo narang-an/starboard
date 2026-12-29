@@ -23,20 +23,15 @@ import { GAMES } from '../games/registry';
 import { ordinal } from '../lib/ascii';
 import { PERIODS, periodStart, todayLocal, type Period } from '../lib/dates';
 import { setLastGroupId } from '../lib/lastGroup';
-import { rankGroup, type RankMode } from '../lib/ranking';
+import { rankGroup } from '../lib/ranking';
 
 const GAME_OPTIONS = [{ id: 'overall', label: 'overall' }, ...GAMES.map((g) => ({ id: g.id, label: g.name }))];
-
-const MODE_OPTIONS: { id: RankMode; label: string; title: string }[] = [
-  { id: 'average', label: 'average', title: 'Average 0–100 score' },
-  { id: 'points', label: 'points', title: 'Each game and day, 1st place earns one point per member, 2nd one fewer, ...' },
-];
 
 type View = 'race' | 'battle';
 
 const VIEW_OPTIONS: { id: View; label: string }[] = [
-  { id: 'race', label: 'race view' },
-  { id: 'battle', label: 'battle view' },
+  { id: 'race', label: 'race' },
+  { id: 'battle', label: 'battle' },
 ];
 
 const isPeriod = (p: string | null): p is Period => PERIODS.some((x) => x.id === p);
@@ -55,7 +50,6 @@ export function GroupPage() {
   const period: Period = isPeriod(periodParam) ? periodParam : 'today';
   const view: View = searchParams.get('view') === 'battle' ? 'battle' : 'race';
   const [game, setGame] = useState('overall');
-  const [mode, setMode] = useState<RankMode>('average');
   const [copied, setCopied] = useState(false);
   const notice = (location.state as SubmitNotice | null)?.notice;
 
@@ -67,8 +61,8 @@ export function GroupPage() {
   const names = useMemo(() => new Map(group?.members.map((m) => [m.user_id, m.display_name]) ?? []), [group]);
   const scores = useMembersScores(groupId, memberIds, periodStart(period));
   const standings = useMemo(
-    () => rankGroup(scores.data ?? [], memberIds, { gameId: game === 'overall' ? null : game, mode }),
-    [scores.data, memberIds, game, mode],
+    () => rankGroup(scores.data ?? [], memberIds, game === 'overall' ? null : game),
+    [scores.data, memberIds, game],
   );
 
   if (isPending) return <p className="text-muted">loading...</p>;
@@ -109,7 +103,6 @@ export function GroupPage() {
   const leader = standings[0]?.rank === 1 ? standings[0] : undefined;
   const today = todayLocal();
   const playedToday = GAMES.filter((g) => myScores?.some((s) => s.game_id === g.id && s.puzzle_date === today)).length;
-  const otherMode = mode === 'average' ? 'points' : 'average';
 
   return (
     <div className={`${pageClass} max-w-[992px]`}>
@@ -144,32 +137,15 @@ export function GroupPage() {
         <Segmented label="Game" value={game} options={GAME_OPTIONS} onChange={setGame} />
         <Segmented label="Period" value={period} options={PERIODS} onChange={(p) => setParam('period', p)} />
         <Segmented
-          label="Scoring"
-          value={mode}
-          options={MODE_OPTIONS}
-          onChange={setMode}
-          className="hidden md:flex"
-        />
-        <Segmented
           label="View"
           value={view}
           options={VIEW_OPTIONS}
           onChange={(v) => setParam('view', v)}
           className="hidden md:flex"
         />
-        <div className="flex gap-1 md:hidden">
-          <button
-            type="button"
-            onClick={() => setMode(otherMode)}
-            aria-label={`Scoring by ${mode}. Switch to ${otherMode}`}
-            className={`${secondaryButtonClass} flex-1 px-3 text-xl`}
-          >
-            by {mode}
-          </button>
-          <button type="button" onClick={copyInvite} className={`${secondaryButtonClass} flex-1 px-3 text-xl`}>
-            {copied ? 'copied!' : 'invite'}
-          </button>
-        </div>
+        <button type="button" onClick={copyInvite} className={`${secondaryButtonClass} text-xl md:hidden`}>
+          {copied ? 'copied!' : 'copy invite link'}
+        </button>
       </div>
 
       {scores.isError ? (
@@ -180,11 +156,11 @@ export function GroupPage() {
         <>
           {/* Battle view needs the width, so phones always get the race. */}
           <div className={view === 'battle' ? 'md:hidden' : ''}>
-            <LeaderboardTable standings={standings} names={names} mode={mode} currentUserId={user?.id} />
+            <LeaderboardTable standings={standings} names={names} currentUserId={user?.id} />
           </div>
           {view === 'battle' && (
             <div className="hidden md:block">
-              <BattleView standings={standings} names={names} mode={mode} currentUserId={user?.id} />
+              <BattleView standings={standings} names={names} currentUserId={user?.id} />
             </div>
           )}
         </>
@@ -198,13 +174,6 @@ export function GroupPage() {
           {playedToday} of {GAMES.length} games played today
         </span>
       </div>
-
-      {mode === 'points' && (
-        <p className="text-muted">
-          In each game each day, 1st place earns {group.members.length} point{group.members.length === 1 ? '' : 's'}, 2nd
-          one fewer, and so on.
-        </p>
-      )}
 
       <div className="flex flex-wrap items-center justify-center gap-4 md:justify-start md:gap-6">
         <Link to="/" className={`${buttonClass} max-md:hidden`}>

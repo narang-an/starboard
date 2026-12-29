@@ -1,12 +1,11 @@
 import { Sprite } from '../../components/Sprite';
 import { ordinal } from '../../lib/ascii';
-import type { RankMode, Standing } from '../../lib/ranking';
+import type { Standing } from '../../lib/ranking';
 import { rankColor } from './rankColor';
 
 interface Props {
   standings: Standing[];
   names: Map<string, string>;
-  mode: RankMode;
   currentUserId?: string;
 }
 
@@ -26,9 +25,8 @@ const centerOut = (i: number, n: number) => {
 };
 
 /** Everyone's ship at the height of their score. Scrolls sideways for big groups. */
-export function BattleView({ standings, names, mode, currentUserId }: Props) {
-  const max = mode === 'points' ? Math.max(1, ...standings.map((s) => s.score ?? 0)) : 100;
-  const altitude = (score: number) => FLOOR + (score / max) * RANGE;
+export function BattleView({ standings, names, currentUserId }: Props) {
+  const altitude = (score: number) => FLOOR + (score / 100) * RANGE;
   const n = standings.length;
 
   return (
@@ -37,14 +35,14 @@ export function BattleView({ standings, names, mode, currentUserId }: Props) {
         className="relative border-b-4 border-green"
         style={{ height: HEIGHT, minWidth: n * COLUMN + 60, paddingLeft: 60 }}
       >
-        {[1, 0.75, 0.5, 0.25].map((f) => (
+        {[100, 75, 50, 25].map((score) => (
           <div
-            key={f}
+            key={score}
             aria-hidden
             className="absolute inset-x-0 border-t-2 border-dotted border-line text-muted"
-            style={{ bottom: altitude(f * max) }}
+            style={{ bottom: altitude(score) }}
           >
-            <span className="absolute bottom-0 left-0">{Math.round(f * max)}</span>
+            <span className="absolute bottom-0 left-0">{score}</span>
           </div>
         ))}
         <ol className="relative h-full">

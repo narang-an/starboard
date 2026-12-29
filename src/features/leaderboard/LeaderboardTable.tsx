@@ -1,19 +1,16 @@
 import { ordinal, race } from '../../lib/ascii';
-import type { RankMode, Standing } from '../../lib/ranking';
+import type { Standing } from '../../lib/ranking';
 import { rankColor } from './rankColor';
 
 interface Props {
   standings: Standing[];
   names: Map<string, string>;
-  mode: RankMode;
   currentUserId?: string;
 }
 
 const DOCKED = '=|> docked';
 
-export function LeaderboardTable({ standings, names, mode, currentUserId }: Props) {
-  // Averages are out of 100; points have no ceiling, so scale to the leader.
-  const max = mode === 'points' ? Math.max(1, ...standings.map((s) => s.score ?? 0)) : 100;
+export function LeaderboardTable({ standings, names, currentUserId }: Props) {
   const head = 'px-1.5 pb-2 font-normal md:px-3 md:pb-3';
   const cell = 'border-t-2 border-dotted border-line px-1.5 py-1.5 md:px-3 md:py-3.5';
 
@@ -34,7 +31,7 @@ export function LeaderboardTable({ standings, names, mode, currentUserId }: Prop
             played
           </th>
           <th scope="col" className={`w-[26%] text-right md:w-[15%] ${head}`}>
-            {mode === 'points' ? 'points' : 'score'}
+            score
           </th>
         </tr>
       </thead>
@@ -42,7 +39,7 @@ export function LeaderboardTable({ standings, names, mode, currentUserId }: Prop
         {standings.map((s) => {
           const isYou = s.userId === currentUserId;
           const color = rankColor(s.rank);
-          const flight = (width: number) => (s.score === null ? DOCKED : race(s.score, max, width));
+          const flight = (width: number) => (s.score === null ? DOCKED : race(s.score, 100, width));
           return (
             <tr key={s.userId} className={`${color} ${isYou ? 'bg-raised' : ''}`}>
               <td className={`font-pixel text-[13px] md:text-[15px] ${cell}`}>

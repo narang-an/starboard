@@ -25,7 +25,7 @@
    - The client splits the text into blocks and runs every parser's `detect()` on each one.
    - A preview card shows each detected result (game, puzzle #, score, normalized score) or "unrecognized".
    - Submit saves the recognized results. Duplicates for the same game and puzzle are rejected, with an option to replace.
-5. **View leaderboards:** pick a group, a game (or "Overall") and a time range (Today / Week / Month / All-time).
+5. **View leaderboards:** pick a group, a game (or "Overall") and a time range (Today / This month / All time).
 6. **Profile and stats:** per-game history chart, averages, streaks, distribution (e.g. Wordle guess histogram), head-to-head against a friend.
 
 ---
@@ -193,14 +193,11 @@ All rankings are computed within a group, over a time window.
 - **Over a period:** average `normalized_score` across the days the user played. Also show games played, and require a minimum number of plays (e.g. at least 50% of days) to qualify so one lucky day can't top the monthly board.
 
 ### Overall ranking (all games)
-Two options, which can be toggled in the UI:
+The mean of the user's per-game averages over the period, so every game counts equally. (Daily placement points were built and then dropped; average is enough.)
 
-1. **Average normalized score (default):** the mean of the user's per-game averages over the period. Simple and easy to explain.
-2. **Daily placement points:** for each game and day, rank group members and award points (e.g. 1st = N, 2nd = N−1, …; with N = group size). Sum over the period. This rewards beating your friends rather than raw performance, and naturally penalizes skipped days.
+**Missed days:** a missed day is ignored, but participation is shown. A group setting can make "missed = 0" instead, to reward consistency.
 
-**Missed days:** in the default mode a missed day is ignored, but participation is shown. A group setting can make "missed = 0" instead, to reward consistency.
-
-**Implementation:** Postgres views and RPCs (`get_leaderboard(group_id, game_id | null, from, to, mode)`) using window functions (`rank() over (partition by game_id, puzzle_date order by normalized_score desc)`). Cache on the client with TanStack Query.
+**Implementation:** Postgres views and RPCs (`get_leaderboard(group_id, game_id | null, from, to)`) using window functions (`rank() over (partition by game_id, puzzle_date order by normalized_score desc)`). Cache on the client with TanStack Query.
 
 ---
 
@@ -211,7 +208,7 @@ Two options, which can be toggled in the UI:
 |---|---|
 | `/` | Title screen with login when signed out; paste box when signed in. Submitting goes to the last-viewed group's leaderboard for today. |
 | `/groups` | List, create, join |
-| `/groups/:id?period=today` | Arcade-style high score table with game, period and mode filters |
+| `/groups/:id?period=today` | Arcade-style high score table with game and period filters |
 | `/board` | Redirects to the last-viewed group's leaderboard |
 | `/history` | My scores, with delete |
 | `/join/:code` | Invite landing |
@@ -223,7 +220,7 @@ Two options, which can be toggled in the UI:
 - `PasteBox`: textarea with live parse preview (debounced).
 - `ParsedResultCard`: game icon, puzzle #, raw and normalized score, error state.
 - `LeaderboardTable`: rank, avatar, name, score, games played, trend arrow.
-- `GameFilter`, `PeriodFilter`, `ScoringModeToggle`.
+- `GameFilter`, `PeriodFilter`.
 - `TodayChecklist`: which games you've submitted today.
 - `StatsCharts`: history line chart and distribution bars (Recharts).
 
@@ -267,7 +264,7 @@ Two options, which can be toggled in the UI:
 - Groups, invite codes, join flow (`create_group` / `join_group` / `leave_group` database functions)
 - Group members can read each other's scores (RLS)
 - Rankings computed in TypeScript (`src/lib/ranking.ts`) rather than a SQL RPC: friend groups are small, and pure TS is easy to unit-test. Move to SQL if groups or history get large.
-- Leaderboard page with game / period / scoring-mode filters; dashboard with today's checklist and group snapshots
+- Leaderboard page with game / period filters; dashboard with today's checklist and group snapshots
 - Not done yet: a minimum-plays threshold for period rankings, and the "missed day = 0" group setting
 
 ### M4: Stats and polish

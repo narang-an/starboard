@@ -57,7 +57,7 @@ export function useGroupSummaries(groupIds: string[]) {
       return new Map(
         groupIds.map((id) => {
           const ids = members.filter((m) => m.group_id === id).map((m) => m.user_id);
-          const you = rankGroup(scores, ids, { gameId: null, mode: 'average' }).find((s) => s.userId === user?.id);
+          const you = rankGroup(scores, ids, null).find((s) => s.userId === user?.id);
           return [id, { players: ids.length, rank: you?.rank ?? null }];
         }),
       );

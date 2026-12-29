@@ -6,22 +6,24 @@ export function todayLocal(now: Date = new Date()): string {
   return `${y}-${m}-${d}`;
 }
 
-export type Period = 'today' | 'week' | 'month' | 'all';
+export type Period = 'today' | 'month' | 'all';
 
 export const PERIODS: { id: Period; label: string }[] = [
   { id: 'today', label: 'Today' },
-  { id: 'week', label: '7 days' },
-  { id: 'month', label: '30 days' },
+  { id: 'month', label: 'This month' },
   { id: 'all', label: 'All time' },
 ];
 
-/** First puzzle date (inclusive) for a period, or null for all time. */
+/** First puzzle date (inclusive) for a period, or null for all time. "month" is the calendar month. */
 export function periodStart(period: Period, today: string = todayLocal()): string | null {
-  const back = { today: 0, week: 6, month: 29, all: null }[period];
-  if (back === null) return null;
-  const d = new Date(`${today}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() - back);
-  return d.toISOString().slice(0, 10);
+  switch (period) {
+    case 'today':
+      return today;
+    case 'month':
+      return `${today.slice(0, 7)}-01`;
+    case 'all':
+      return null;
+  }
 }
 
 /** "Dec 29", or "Dec 29, 2025" when it isn't this year. */
