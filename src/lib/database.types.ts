@@ -63,7 +63,7 @@ export interface Database {
           created_at: string;
         };
         Insert: never; // created via create_group()
-        Update: never;
+        Update: never; // renamed via rename_group()
         Relationships: [];
       };
       group_members: {
@@ -83,6 +83,7 @@ export interface Database {
       create_group: { Args: { p_name: string }; Returns: string };
       join_group: { Args: { p_code: string }; Returns: string };
       leave_group: { Args: { p_group_id: string }; Returns: undefined };
+      rename_group: { Args: { p_group_id: string; p_name: string }; Returns: undefined };
       get_group_preview: {
         Args: { p_code: string };
         Returns: { id: string; name: string; member_count: number }[];

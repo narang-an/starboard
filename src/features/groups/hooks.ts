@@ -112,6 +112,18 @@ export function useJoinGroup() {
   });
 }
 
+export function useRenameGroup() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ groupId, name }: { groupId: string; name: string }) => {
+      const { error } = await supabase.rpc('rename_group', { p_group_id: groupId, p_name: name });
+      if (error) throw error;
+    },
+    // Returned so the form stays open until the new name has loaded.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: groupKeys.all }),
+  });
+}
+
 export function useLeaveGroup() {
   const queryClient = useQueryClient();
   return useMutation({

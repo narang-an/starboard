@@ -13,6 +13,7 @@ import {
   secondaryButtonClass,
 } from '../components/ui';
 import { useAuth } from '../features/auth/AuthContext';
+import { GroupName } from '../features/groups/GroupName';
 import { inviteUrl, useGroup, useLeaveGroup } from '../features/groups/hooks';
 import { BattleView } from '../features/leaderboard/BattleView';
 import { LeaderboardTable } from '../features/leaderboard/LeaderboardTable';
@@ -99,6 +100,7 @@ export function GroupPage() {
     leave.mutate(group!.id, { onSuccess: () => navigate('/groups') });
   }
 
+  const isOwner = group.members.some((m) => m.user_id === user?.id && m.role === 'owner');
   const you = standings.find((s) => s.userId === user?.id);
   const leader = standings[0]?.rank === 1 ? standings[0] : undefined;
   const today = todayLocal();
@@ -130,7 +132,7 @@ export function GroupPage() {
 
       <div className="text-center">
         <h1 className={`${headlineClass} text-coral`}>TOP PILOTS</h1>
-        <p className="text-[26px] leading-tight break-words md:text-[28px]">{group.name}</p>
+        <GroupName key={group.id} groupId={group.id} name={group.name} canRename={isOwner} />
       </div>
 
       <div className="flex flex-col gap-1.5 md:flex-row md:flex-wrap md:justify-center md:gap-x-4 md:gap-y-3">
