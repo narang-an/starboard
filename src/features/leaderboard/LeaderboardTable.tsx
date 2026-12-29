@@ -1,5 +1,6 @@
-import { bar, ordinal } from '../../lib/ascii';
+import { ordinal, race } from '../../lib/ascii';
 import type { RankMode, Standing } from '../../lib/ranking';
+import { rankColor } from './rankColor';
 
 interface Props {
   standings: Standing[];
@@ -8,9 +9,7 @@ interface Props {
   currentUserId?: string;
 }
 
-const RANK_COLOR: Record<number, string> = { 1: 'text-green', 2: 'text-cyan', 3: 'text-coral' };
-
-const WAITING = 'waiting for player...';
+const DOCKED = '=|> docked';
 
 export function LeaderboardTable({ standings, names, mode, currentUserId }: Props) {
   // Averages are out of 100; points have no ceiling, so scale to the leader.
@@ -26,10 +25,10 @@ export function LeaderboardTable({ standings, names, mode, currentUserId }: Prop
             rank
           </th>
           <th scope="col" className={`text-left ${head}`}>
-            player
+            pilot
           </th>
-          <th scope="col" className={`hidden w-[34%] text-left md:table-cell ${head}`}>
-            power
+          <th scope="col" className={`hidden w-[36%] lg:w-[42%] text-left md:table-cell ${head}`}>
+            distance
           </th>
           <th scope="col" className={`hidden w-[11%] text-right md:table-cell ${head}`}>
             played
@@ -42,8 +41,8 @@ export function LeaderboardTable({ standings, names, mode, currentUserId }: Prop
       <tbody>
         {standings.map((s) => {
           const isYou = s.userId === currentUserId;
-          const color = s.rank === null ? 'text-muted' : (RANK_COLOR[s.rank] ?? 'text-fg');
-          const power = (width: number) => (s.score === null ? WAITING : bar(s.score, max, width));
+          const color = rankColor(s.rank);
+          const flight = (width: number) => (s.score === null ? DOCKED : race(s.score, max, width));
           return (
             <tr key={s.userId} className={`${color} ${isYou ? 'bg-raised' : ''}`}>
               <td className={`font-pixel text-[13px] md:text-[15px] ${cell}`}>
@@ -54,13 +53,13 @@ export function LeaderboardTable({ standings, names, mode, currentUserId }: Prop
                   <span className="truncate">{names.get(s.userId) ?? 'unknown'}</span>
                   {isYou && <span className="shrink-0 animate-blink text-fg">&lt; you</span>}
                 </div>
-                <div aria-hidden className="text-lg leading-tight whitespace-pre md:hidden">
-                  {power(18)}
+                <div aria-hidden className="animate-fly text-lg leading-tight whitespace-pre md:hidden">
+                  {flight(24)}
                 </div>
               </th>
               <td aria-hidden className={`hidden whitespace-pre md:table-cell ${cell}`}>
-                <span className="lg:hidden">{power(18)}</span>
-                <span className="hidden lg:inline">{power(24)}</span>
+                <span className="inline-block animate-fly lg:hidden">{flight(22)}</span>
+                <span className="hidden animate-fly lg:inline-block">{flight(38)}</span>
               </td>
               <td className={`hidden text-right text-fg md:table-cell ${cell}`}>{s.played}</td>
               <td className={`text-right ${cell}`}>

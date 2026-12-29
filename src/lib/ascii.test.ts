@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { banner, bar, ordinal, pixels } from './ascii';
+import { banner, bar, ordinal, pixels, race } from './ascii';
 
 describe('pixels', () => {
   it('doubles each pixel and trims trailing space', () => {
@@ -19,6 +19,14 @@ describe('bar', () => {
     expect(bar(50, 100, 10)).toBe('[#####.....]');
     expect(bar(150, 100, 4)).toBe('[####]');
     expect(bar(0, 0, 4)).toBe('[....]');
+  });
+});
+
+describe('race', () => {
+  it('moves the ship along the track', () => {
+    expect(race(0, 100, 13)).toBe('=|> . . . . .');
+    expect(race(60, 100, 13)).toBe('------=|> . .');
+    expect(race(200, 100, 13)).toBe('----------=|>');
   });
 });
 

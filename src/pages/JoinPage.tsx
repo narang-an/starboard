@@ -71,7 +71,7 @@ export function JoinPage() {
 function Player({ color, label, blink = false }: { color: string; label: string; blink?: boolean }) {
   return (
     <div className={`flex w-22 flex-col items-center gap-2.5 md:w-28 ${color} ${blink ? 'animate-blink' : ''}`}>
-      <Sprite name="player" className="text-[15px] md:text-xl" />
+      <Sprite name="ship" className="text-[10px] md:text-[12px]" />
       <span className="font-pixel text-xs md:text-sm">{label}</span>
     </div>
   );

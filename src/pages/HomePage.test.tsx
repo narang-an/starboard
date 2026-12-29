@@ -41,6 +41,6 @@ describe('HomePage', () => {
     expect(items[0]).toHaveTextContent('75');
     expect(items[1]).toHaveTextContent('Krillion #166');
     expect(items[1]).toHaveTextContent('360 pts');
-    expect(screen.getByRole('button', { name: /submit 2 scores/ })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /fire 2 scores/ })).toBeEnabled();
   });
 });

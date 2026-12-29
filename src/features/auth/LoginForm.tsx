@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { buttonClass, coralBox, inputClass, linkClass, panelClass } from '../../components/ui';
+import { buttonClass, inputClass, linkClass } from '../../components/ui';
 import { supabase } from '../../lib/supabase';
 
 type Mode = 'signin' | 'signup';
@@ -39,52 +39,54 @@ export function LoginForm() {
   const label = 'mb-1.5 block';
 
   return (
-    <form onSubmit={onSubmit} className={`${panelClass} ${coralBox} w-[calc(100%-8px)] max-w-[400px] space-y-4 p-5 md:space-y-5 md:p-7`}>
-      {mode === 'signup' && (
-        <label className="block">
-          <span className={label}>display name</span>
+    <form onSubmit={onSubmit} className="flex w-full max-w-[640px] flex-col items-center gap-5">
+      <div className="flex w-full flex-col gap-4 md:flex-row md:gap-5">
+        {mode === 'signup' && (
+          <label className="block flex-1">
+            <span className={label}>display name</span>
+            <input
+              required
+              maxLength={40}
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+              className={inputClass}
+            />
+          </label>
+        )}
+        <label className="block flex-1">
+          <span className={label}>email</span>
           <input
+            type="email"
             required
-            maxLength={40}
-            value={displayName}
-            onChange={(e) => setDisplayName(e.target.value)}
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             className={inputClass}
           />
         </label>
-      )}
-      <label className="block">
-        <span className={label}>email</span>
-        <input
-          type="email"
-          required
-          autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className={inputClass}
-        />
-      </label>
-      <label className="block">
-        <span className={label}>password</span>
-        <input
-          type="password"
-          required
-          minLength={6}
-          autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className={inputClass}
-        />
-      </label>
+        <label className="block flex-1">
+          <span className={label}>password</span>
+          <input
+            type="password"
+            required
+            minLength={6}
+            autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className={inputClass}
+          />
+        </label>
+      </div>
 
       {error && <p className="text-coral">{error}</p>}
       {message && <p className="text-green">{message}</p>}
 
-      <button type="submit" disabled={busy} className={`${buttonClass} w-full`}>
+      <button type="submit" disabled={busy} className={`${buttonClass} w-full md:w-auto`}>
         {busy ? 'loading...' : mode === 'signin' ? 'press start' : 'create account'}
       </button>
 
       <p className="pt-1 text-center text-muted">
-        {mode === 'signin' ? 'new player? ' : 'have an account? '}
+        {mode === 'signin' ? 'new pilot? ' : 'have an account? '}
         <button
           type="button"
           onClick={() => {

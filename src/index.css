@@ -5,7 +5,7 @@
   --font-pixel: 'Press Start 2P', monospace; /* headings, scores, buttons */
   --font-mono: 'VT323', ui-monospace, Menlo, monospace; /* everything else, incl. ASCII art */
 
-  --color-ink: #0a0911; /* page background */
+  --color-ink: #05050f; /* page background */
   --color-panel: #15131f; /* boxes */
   --color-chip: #211e2e; /* unselected controls */
   --color-raised: #2a2638; /* highlighted rows, secondary buttons */
@@ -48,6 +48,47 @@
   animation: blink 1s steps(1) infinite;
 }
 
+/* Trail drawing in from the left (race view). */
+@utility animate-fly {
+  animation: fly 0.9s steps(14);
+}
+
+/* Ship rising from the ground line (battle view). */
+@utility animate-launch {
+  animation: launch 1s steps(16);
+}
+
+@utility animate-twinkle {
+  animation: blink 2.4s steps(1) infinite;
+}
+
+/* Laser travelling up a dashed line. */
+@utility animate-laser {
+  background: repeating-linear-gradient(0deg, var(--color-coral) 0 8px, transparent 8px 14px);
+  animation: laser 0.35s steps(7) infinite;
+}
+
+@keyframes fly {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes launch {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes laser {
+  to {
+    background-position-y: -14px;
+  }
+}
+
 @keyframes march {
   from {
     transform: translateX(-24px);
@@ -65,7 +106,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .animate-march,
-  .animate-blink {
+  .animate-blink,
+  .animate-twinkle,
+  .animate-fly,
+  .animate-launch,
+  .animate-laser {
     animation: none;
   }
 }

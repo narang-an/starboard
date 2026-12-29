@@ -1,4 +1,5 @@
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Starfield } from '../components/Starfield';
 import { APP_NAME } from '../config';
 import { useAuth } from '../features/auth/AuthContext';
 import { RequireAuth } from '../features/auth/RequireAuth';
@@ -39,6 +40,7 @@ export function App() {
 
   return (
     <div className="min-h-screen">
+      <Starfield />
       <div aria-hidden className="scanlines" />
       {user && (
         <header className="mx-auto flex max-w-[1040px] items-center gap-7 px-4 pt-[env(safe-area-inset-top)] md:px-6 md:py-5">

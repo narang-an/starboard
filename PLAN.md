@@ -217,7 +217,7 @@ Two options, which can be toggled in the UI:
 | `/join/:code` | Invite landing |
 | `/login`, `/submit` | Redirect to `/` |
 
-**Visual style:** retro arcade cabinet. Press Start 2P for headings and scores, VT323 for everything else, near-black background with flat green / cyan / coral, notched pixel frames, faint scanlines. ASCII art (sprites, block lettering, power bars) comes from `src/lib/ascii.ts`; game icons are in `src/components/GameIcon.tsx`. Colors are Tailwind theme tokens in `src/index.css`; shared class strings live in `src/components/ui.ts`. On phones the menu becomes a bottom tab bar.
+**Visual style:** retro arcade space shooter: starfield, alien formations, a score readout across the top, games as targets. The leaderboard is a race view (ships flying toward 100), with a battle view on wider screens (`?view=battle`, ships at the height of their score). Press Start 2P for headings and scores, VT323 for everything else, near-black background with flat green / cyan / coral, notched pixel frames, faint scanlines. ASCII art (sprites, block lettering, race trails, power bars) comes from `src/lib/ascii.ts`; game icons are in `src/components/GameIcon.tsx`. Colors are Tailwind theme tokens in `src/index.css`; shared class strings live in `src/components/ui.ts`. On phones the menu becomes a bottom tab bar.
 
 ### Key components
 - `PasteBox`: textarea with live parse preview (debounced).

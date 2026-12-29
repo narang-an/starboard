@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Hud } from '../components/Hud';
 import { Segmented } from '../components/Segmented';
 import { Sprite } from '../components/Sprite';
 import {
@@ -8,12 +9,12 @@ import {
   linkClass,
   noticeClass,
   pageClass,
-  panelClass,
   quietButtonClass,
   secondaryButtonClass,
 } from '../components/ui';
 import { useAuth } from '../features/auth/AuthContext';
 import { inviteUrl, useGroup, useLeaveGroup } from '../features/groups/hooks';
+import { BattleView } from '../features/leaderboard/BattleView';
 import { LeaderboardTable } from '../features/leaderboard/LeaderboardTable';
 import { useMembersScores } from '../features/leaderboard/hooks';
 import { useMyScores } from '../features/scores/hooks';
@@ -31,6 +32,13 @@ const MODE_OPTIONS: { id: RankMode; label: string; title: string }[] = [
   { id: 'points', label: 'points', title: 'Each game and day, 1st place earns one point per member, 2nd one fewer, ...' },
 ];
 
+type View = 'race' | 'battle';
+
+const VIEW_OPTIONS: { id: View; label: string }[] = [
+  { id: 'race', label: 'race view' },
+  { id: 'battle', label: 'battle view' },
+];
+
 const isPeriod = (p: string | null): p is Period => PERIODS.some((x) => x.id === p);
 
 export function GroupPage() {
@@ -45,6 +53,7 @@ export function GroupPage() {
 
   const periodParam = searchParams.get('period');
   const period: Period = isPeriod(periodParam) ? periodParam : 'today';
+  const view: View = searchParams.get('view') === 'battle' ? 'battle' : 'race';
   const [game, setGame] = useState('overall');
   const [mode, setMode] = useState<RankMode>('average');
   const [copied, setCopied] = useState(false);
@@ -75,6 +84,16 @@ export function GroupPage() {
     );
   }
 
+  function setParam(key: string, value: string) {
+    setSearchParams(
+      (prev) => {
+        prev.set(key, value);
+        return prev;
+      },
+      { replace: true },
+    );
+  }
+
   async function copyInvite() {
     await navigator.clipboard.writeText(inviteUrl(group!.invite_code));
     setCopied(true);
@@ -100,67 +119,30 @@ export function GroupPage() {
         </p>
       )}
 
-      <div className="flex items-center justify-between gap-6">
-        <div className="min-w-0 flex-1">
-          <h1 className={`${headlineClass} text-coral md:text-4xl md:leading-normal`}>HIGH SCORES</h1>
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-            <p className="min-w-0 text-[26px] leading-tight break-words md:text-[28px]">
-              {group.name}
-              <span className="hidden md:inline">
-                , {group.members.length} player{group.members.length === 1 ? '' : 's'}
-              </span>
-            </p>
-            <div className="flex gap-2 md:hidden">
-              <button type="button" onClick={copyInvite} className={`${secondaryButtonClass} px-3`}>
-                {copied ? 'copied!' : 'invite'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setMode(otherMode)}
-                aria-label={`Scoring by ${mode}. Switch to ${otherMode}`}
-                className={`${secondaryButtonClass} px-3`}
-              >
-                by {mode}
-              </button>
-            </div>
-          </div>
-        </div>
-        <div aria-hidden className="mr-6 hidden animate-march items-end gap-7 lg:flex">
-          <Sprite name="ship" className="text-[11px] text-cyan" />
-          <Sprite name="trophy" className="text-[11px] text-green" />
-          <Sprite name="crab" className="text-[11px] text-coral" />
-        </div>
+      <Hud
+        items={[
+          { label: 'you', value: formatScore(you?.score) },
+          { label: 'high score', value: formatScore(leader?.score) },
+          { label: 'rank', value: you?.rank ? ordinal(you.rank) : '--' },
+        ]}
+      />
+
+      <div aria-hidden className="flex animate-march items-center justify-center gap-6 md:gap-9">
+        <Sprite name="bug" className="hidden text-[8px] text-cyan md:block" />
+        <Sprite name="moth" className="text-[6px] text-coral md:text-[8px]" />
+        <Sprite name="boss" className="text-[7px] text-green md:text-[10px]" />
+        <Sprite name="moth" className="text-[6px] text-coral md:text-[8px]" />
+        <Sprite name="bug" className="hidden text-[8px] text-cyan md:block" />
       </div>
 
-      <dl className="hidden grid-cols-3 gap-8 md:grid">
-        <Stat
-          label="your score"
-          value={formatScore(you?.score)}
-          note={you?.rank ? `${ordinal(you.rank)} place` : 'no scores yet'}
-          color="text-fg"
-        />
-        <Stat
-          label="high score"
-          value={formatScore(leader?.score)}
-          note={leader ? (names.get(leader.userId) ?? 'unknown') : 'up for grabs'}
-          color="text-green"
-        />
-        <Stat
-          label="you played today"
-          value={`${playedToday}/${GAMES.length}`}
-          note={playedToday === GAMES.length ? 'all games cleared' : `${GAMES.length - playedToday} to go`}
-          color="text-cyan"
-        />
-      </dl>
+      <div className="text-center">
+        <h1 className={`${headlineClass} text-coral`}>TOP PILOTS</h1>
+        <p className="text-[26px] leading-tight break-words md:text-[28px]">{group.name}</p>
+      </div>
 
-      <div className="flex flex-col gap-1.5 md:flex-row md:flex-wrap md:gap-x-4 md:gap-y-3">
+      <div className="flex flex-col gap-1.5 md:flex-row md:flex-wrap md:justify-center md:gap-x-4 md:gap-y-3">
         <Segmented label="Game" value={game} options={GAME_OPTIONS} onChange={setGame} />
-        <Segmented
-          label="Period"
-          value={period}
-          options={PERIODS}
-          onChange={(p) => setSearchParams({ period: p }, { replace: true })}
-        />
+        <Segmented label="Period" value={period} options={PERIODS} onChange={(p) => setParam('period', p)} />
         <Segmented
           label="Scoring"
           value={mode}
@@ -168,16 +150,53 @@ export function GroupPage() {
           onChange={setMode}
           className="hidden md:flex"
         />
+        <Segmented
+          label="View"
+          value={view}
+          options={VIEW_OPTIONS}
+          onChange={(v) => setParam('view', v)}
+          className="hidden md:flex"
+        />
+        <div className="flex gap-1 md:hidden">
+          <button
+            type="button"
+            onClick={() => setMode(otherMode)}
+            aria-label={`Scoring by ${mode}. Switch to ${otherMode}`}
+            className={`${secondaryButtonClass} flex-1 px-3 text-xl`}
+          >
+            by {mode}
+          </button>
+          <button type="button" onClick={copyInvite} className={`${secondaryButtonClass} flex-1 px-3 text-xl`}>
+            {copied ? 'copied!' : 'invite'}
+          </button>
+        </div>
       </div>
 
-      <div className={`${panelClass} px-1.5 py-2.5 md:px-4 md:py-6`}>
-        {scores.isError ? (
-          <p className="px-3 text-coral">couldn't load scores: {scores.error.message}</p>
-        ) : scores.isPending && memberIds.length > 0 ? (
-          <p className="px-3 text-muted">loading...</p>
-        ) : (
-          <LeaderboardTable standings={standings} names={names} mode={mode} currentUserId={user?.id} />
-        )}
+      {scores.isError ? (
+        <p className="text-coral">couldn't load scores: {scores.error.message}</p>
+      ) : scores.isPending && memberIds.length > 0 ? (
+        <p className="text-muted">loading...</p>
+      ) : (
+        <>
+          {/* Battle view needs the width, so phones always get the race. */}
+          <div className={view === 'battle' ? 'md:hidden' : ''}>
+            <LeaderboardTable standings={standings} names={names} mode={mode} currentUserId={user?.id} />
+          </div>
+          {view === 'battle' && (
+            <div className="hidden md:block">
+              <BattleView standings={standings} names={names} mode={mode} currentUserId={user?.id} />
+            </div>
+          )}
+        </>
+      )}
+
+      <div className="flex items-end gap-3.5">
+        {GAMES.map((g, i) => (
+          <Sprite key={g.id} name="ship" className={`text-[5px] ${i < playedToday ? 'text-fg' : 'text-line'}`} />
+        ))}
+        <span className="leading-none">
+          {playedToday} of {GAMES.length} games played today
+        </span>
       </div>
 
       {mode === 'points' && (
@@ -203,15 +222,3 @@ export function GroupPage() {
 }
 
 const formatScore = (score: number | null | undefined) => (score == null ? '--' : String(Math.round(score)));
-
-function Stat({ label, value, note, color }: { label: string; value: string; note: string; color: string }) {
-  return (
-    <div className="min-w-0">
-      <dt className="text-muted">{label}</dt>
-      <dd>
-        <div className={`font-pixel text-2xl leading-normal ${color}`}>{value}</div>
-        <div className="truncate">{note}</div>
-      </dd>
-    </div>
-  );
-}

@@ -4,6 +4,7 @@ import { Sprite } from '../components/Sprite';
 import { buttonClass, coralBox, headlineClass, inputClass, noticeClass, pageClass, panelClass } from '../components/ui';
 import { useCreateGroup, useJoinGroup, useMyGroups } from '../features/groups/hooks';
 import { useGroupSummaries } from '../features/leaderboard/hooks';
+import { rankColor } from '../features/leaderboard/rankColor';
 import type { SubmitNotice } from '../features/submit/SubmitPanel';
 import { ordinal } from '../lib/ascii';
 
@@ -37,7 +38,7 @@ export function GroupsPage() {
 
   const formClass = `${panelClass} flex flex-col gap-3 p-4 md:gap-4.5 md:p-7`;
   const titleClass = 'font-pixel text-[15px] leading-normal md:text-lg';
-  const player = 'text-[10px] md:text-[13px]';
+  const player = 'text-[7px] md:text-[9px]';
 
   return (
     <div className={`${pageClass} max-w-[812px]`}>
@@ -97,7 +98,7 @@ export function GroupsPage() {
       <div className="grid gap-4 md:grid-cols-2 md:gap-7">
         <form onSubmit={onCreate} className={`${formClass} ${coralBox}`}>
           <div className="flex items-center gap-4 md:flex-col md:items-start">
-            <Sprite name="player" className={`${player} text-coral`} />
+            <Sprite name="ship" className={`${player} text-coral`} />
             <div>
               <h2 className={`${titleClass} text-coral`}>NEW GROUP</h2>
               <label htmlFor="group-name">Name your group</label>
@@ -122,9 +123,9 @@ export function GroupsPage() {
         <form onSubmit={onJoin} className={formClass}>
           <div className="flex items-center gap-4 md:flex-col md:items-start">
             <div className="flex gap-3.5">
-              <Sprite name="player" className={`${player} text-cyan`} />
-              <Sprite name="player" className={`${player} hidden text-coral md:block`} />
-              <Sprite name="player" className={`${player} hidden text-green md:block`} />
+              <Sprite name="ship" className={`${player} text-cyan`} />
+              <Sprite name="ship" className={`${player} hidden text-coral md:block`} />
+              <Sprite name="ship" className={`${player} hidden text-green md:block`} />
             </div>
             <div>
               <h2 className={`${titleClass} text-cyan`}>JOIN GROUP</h2>
@@ -151,6 +152,3 @@ export function GroupsPage() {
 }
 
 const formButtonClass = `${buttonClass} mb-1.5 min-w-24 shrink-0 px-3 max-md:min-h-12 max-md:text-xs`;
-
-const rankColor = (rank: number | null) =>
-  rank === null ? 'text-muted' : (['', 'text-green', 'text-cyan', 'text-coral'][rank] ?? 'text-fg');
