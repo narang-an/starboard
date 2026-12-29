@@ -8,6 +8,7 @@ describe('krillion', () => {
     const r = krillion.parse(SAMPLE);
     expect(r).toMatchObject({
       puzzleKey: '166',
+      puzzleDate: '2026-12-28',
       rawScore: 360,
       details: {
         tiers: ['deep_cut', 'deep_cut', 'miss', 'rare', 'rare', 'rare', 'plankton'],
@@ -16,6 +17,11 @@ describe('krillion', () => {
     expect(r.details.mismatch).toBeUndefined();
     expect(r.details.unexpectedLength).toBeUndefined();
     expect(krillion.normalize(r)).toBeCloseTo(51.43, 2);
+  });
+
+  it('counts puzzle dates from the reference puzzle', () => {
+    expect(krillion.parse('Krillion #165\n0\n\n⬛⬛⬛⬛⬛⬛⬛').puzzleDate).toBe('2026-12-27');
+    expect(krillion.parse('Krillion #200\n0\n\n⬛⬛⬛⬛⬛⬛⬛').puzzleDate).toBe('2027-01-31');
   });
 
   it('ignores the decorative shrimp in the header', () => {

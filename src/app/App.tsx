@@ -2,8 +2,11 @@ import { NavLink, Route, Routes } from 'react-router-dom';
 import { useAuth } from '../features/auth/AuthContext';
 import { RequireAuth } from '../features/auth/RequireAuth';
 import { supabase } from '../lib/supabase';
+import { GroupPage } from '../pages/GroupPage';
+import { GroupsPage } from '../pages/GroupsPage';
 import { HistoryPage } from '../pages/HistoryPage';
 import { HomePage } from '../pages/HomePage';
+import { JoinPage } from '../pages/JoinPage';
 import { LoginPage } from '../pages/LoginPage';
 import { SubmitPage } from '../pages/SubmitPage';
 
@@ -31,6 +34,9 @@ export function App() {
           {!loading &&
             (user ? (
               <>
+                <NavLink to="/groups" className={navClass}>
+                  Groups
+                </NavLink>
                 <NavLink to="/history" className={navClass}>
                   History
                 </NavLink>
@@ -54,14 +60,10 @@ export function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/submit" element={<SubmitPage />} />
           <Route path="/login" element={<LoginPage />} />
-          <Route
-            path="/history"
-            element={
-              <RequireAuth>
-                <HistoryPage />
-              </RequireAuth>
-            }
-          />
+          <Route path="/history" element={<RequireAuth><HistoryPage /></RequireAuth>} />
+          <Route path="/groups" element={<RequireAuth><GroupsPage /></RequireAuth>} />
+          <Route path="/groups/:groupId" element={<RequireAuth><GroupPage /></RequireAuth>} />
+          <Route path="/join/:code" element={<RequireAuth><JoinPage /></RequireAuth>} />
         </Routes>
       </main>
     </div>

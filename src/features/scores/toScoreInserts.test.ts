@@ -5,7 +5,7 @@ import { toScoreInserts } from './toScoreInserts';
 describe('toScoreInserts', () => {
   it('maps parsed entries to rows and skips failures', () => {
     const entries = parsePaste('junk\nWordle 1,284 3/6\n\nKrillion #166 🦐\n360\n\n🏮🏮⬛🦑🦑🦑🫧');
-    const rows = toScoreInserts(entries, '2026-12-28');
+    const rows = toScoreInserts(entries, '2030-01-01');
 
     expect(rows).toHaveLength(2);
     expect(rows[0]).toMatchObject({
@@ -16,10 +16,9 @@ describe('toScoreInserts', () => {
       normalized_score: 75,
       solved: true,
     });
-    // Krillion has no puzzle date yet, so it falls back to today.
     expect(rows[1]).toMatchObject({
       game_id: 'krillion',
-      puzzle_date: '2026-12-28',
+      puzzle_date: '2026-12-28', // from the puzzle number, not the fallback "today"
       raw_score: 360,
       normalized_score: 51.43,
     });

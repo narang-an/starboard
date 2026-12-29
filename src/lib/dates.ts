@@ -5,3 +5,21 @@ export function todayLocal(now: Date = new Date()): string {
   const d = String(now.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
 }
+
+export type Period = 'today' | 'week' | 'month' | 'all';
+
+export const PERIODS: { id: Period; label: string }[] = [
+  { id: 'today', label: 'Today' },
+  { id: 'week', label: '7 days' },
+  { id: 'month', label: '30 days' },
+  { id: 'all', label: 'All time' },
+];
+
+/** First puzzle date (inclusive) for a period, or null for all time. */
+export function periodStart(period: Period, today: string = todayLocal()): string | null {
+  const back = { today: 0, week: 6, month: 29, all: null }[period];
+  if (back === null) return null;
+  const d = new Date(`${today}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - back);
+  return d.toISOString().slice(0, 10);
+}

@@ -2,7 +2,7 @@
 
 A website where you paste the share text from daily puzzle games (Wordle, Connections, Krillion, TimeGuesser, and more) and see how you rank against your friends, both per game and overall.
 
-> **Status:** M0–M2 done: parsers for Wordle, Connections and Krillion, accounts, saving scores and a history page. Groups and leaderboards come next. See [PLAN.md](./PLAN.md) for the full design and roadmap.
+> **Status:** M0–M3 done: parsers for Wordle, Connections and Krillion, accounts, saving scores, groups with invite links, and leaderboards. Stats and polish come next. See [PLAN.md](./PLAN.md) for the full design and roadmap.
 
 ---
 

@@ -54,9 +54,40 @@ export interface Database {
         Update: Partial<Database['public']['Tables']['scores']['Insert']>;
         Relationships: [];
       };
+      groups: {
+        Row: {
+          id: string;
+          name: string;
+          invite_code: string;
+          created_by: string;
+          created_at: string;
+        };
+        Insert: never; // created via create_group()
+        Update: never;
+        Relationships: [];
+      };
+      group_members: {
+        Row: {
+          group_id: string;
+          user_id: string;
+          role: 'owner' | 'member';
+          joined_at: string;
+        };
+        Insert: never; // changed via join_group() / leave_group()
+        Update: never;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      create_group: { Args: { p_name: string }; Returns: string };
+      join_group: { Args: { p_code: string }; Returns: string };
+      leave_group: { Args: { p_group_id: string }; Returns: undefined };
+      get_group_preview: {
+        Args: { p_code: string };
+        Returns: { id: string; name: string; member_count: number }[];
+      };
+    };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };
@@ -65,3 +96,5 @@ export interface Database {
 export type ScoreRow = Database['public']['Tables']['scores']['Row'];
 export type ScoreInsert = Database['public']['Tables']['scores']['Insert'];
 export type Profile = Database['public']['Tables']['profiles']['Row'];
+export type Group = Database['public']['Tables']['groups']['Row'];
+export type GroupMember = Database['public']['Tables']['group_members']['Row'];

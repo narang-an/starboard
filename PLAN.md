@@ -262,10 +262,12 @@ Two options, which can be toggled in the UI:
 - Duplicate handling, "My scores" history page with delete
 - Still to do: GitHub Actions CI; `submit-scores` Edge Function that re-parses on the server
 
-### M3: Groups and leaderboards
-- Groups, invite codes, join flow
-- `get_leaderboard` RPC (both scoring modes)
-- Leaderboard page with filters; dashboard snapshot
+### M3: Groups and leaderboards ✅
+- Groups, invite codes, join flow (`create_group` / `join_group` / `leave_group` database functions)
+- Group members can read each other's scores (RLS)
+- Rankings computed in TypeScript (`src/lib/ranking.ts`) rather than a SQL RPC: friend groups are small, and pure TS is easy to unit-test. Move to SQL if groups or history get large.
+- Leaderboard page with game / period / scoring-mode filters; dashboard with today's checklist and group snapshots
+- Not done yet: a minimum-plays threshold for period rankings, and the "missed day = 0" group setting
 
 ### M4: Stats and polish
 - Profile stats, charts, streaks, head-to-head
@@ -284,7 +286,7 @@ Two options, which can be toggled in the UI:
 ## 10. Open questions
 
 1. **TimeGuesser format:** need real share-text samples.
-1a. **Krillion details:** what date was puzzle #1 (needed to map puzzle numbers to dates)?
+1a. ~~**Krillion dates**~~: resolved; #166 was 2026-12-28.
 2. **Timezone of the "day":** use each game's own puzzle numbering where possible; otherwise the user's profile timezone.
 3. **Normalization curves:** the draft Wordle and Connections curves above are guesses. Revisit them with real data so no game dominates the overall ranking.
 4. **Edits and deletes:** should users be able to delete or replace a submission after the day ends?

@@ -1,5 +1,8 @@
 import { ParseError, type GamePlugin } from '../types';
-import { graphemes, parseNumber } from '../utils';
+import { addDays, graphemes, parseNumber } from '../utils';
+
+/** A known puzzle number and its date; other puzzles are counted from it. */
+const REFERENCE = { puzzle: 166, date: '2026-12-28' };
 
 export type KrillionTier =
   | 'krillion'
@@ -59,7 +62,7 @@ export const krillion: GamePlugin = {
     return {
       gameId: 'krillion',
       puzzleKey: String(puzzle),
-      puzzleDate: null, // TODO: map puzzle number to a date once the launch date is known
+      puzzleDate: addDays(REFERENCE.date, puzzle - REFERENCE.puzzle),
       rawScore: total,
       solved: true,
       details,
