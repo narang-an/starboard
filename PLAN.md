@@ -150,7 +150,7 @@ Krillion #166 🦐
 🏮🏮⬛🦑🦑🦑🫧
 ```
 
-- **Line 1:** `Krillion #<puzzle>` followed by an emoji (🦐 here). What that emoji means is not yet known; store it in `details.headerEmoji`.
+- **Line 1:** `Krillion #<puzzle>` followed by a 🦐. The shrimp is decorative and ignored.
 - **Line 2:** the total Krillion score. This is `rawScore`.
 - **Grid:** 7 emoji, one per question, each showing the rarity tier the answer scored:
 
@@ -245,18 +245,18 @@ Two options, which can be toggled in the UI:
 
 ## 9. Milestones
 
-### M0: Scaffold
-- Vite + React + TS, Tailwind, ESLint/Prettier, Vitest
-- Supabase project and local CLI setup, `.env.example`
-- GitHub Actions CI
+### M0: Scaffold ✅ (CI and Supabase setup moved to M2)
+- Vite + React + TS, Tailwind, ESLint, Vitest
 
-### M1: Parsers (can be built before any backend)
+### M1: Parsers ✅ (TimeGuesser pending samples)
 - `GamePlugin` interface and registry
-- Collect fixtures; implement Wordle, Connections, Krillion, TimeGuesser
-- Multi-paste splitter
+- Wordle, Connections, Krillion parsers with tests
+- Multi-paste splitter (`parsePaste`)
 - A standalone `/submit` page that parses and previews locally
 
 ### M2: Auth and submission
+- Supabase project and local CLI setup, `.env.example`
+- GitHub Actions CI
 - Supabase Auth (magic link and Google)
 - Profiles, onboarding
 - `scores` table, RLS, `submit-scores` Edge Function
@@ -284,7 +284,7 @@ Two options, which can be toggled in the UI:
 ## 10. Open questions
 
 1. **TimeGuesser format:** need real share-text samples.
-1a. **Krillion details:** what does the emoji after the puzzle number mean (in the sample it's 🦐, but no answer scored 🦐), and what date was puzzle #1 (needed to map puzzle numbers to dates)?
+1a. **Krillion details:** what date was puzzle #1 (needed to map puzzle numbers to dates)?
 2. **Timezone of the "day":** use each game's own puzzle numbering where possible; otherwise the user's profile timezone.
 3. **Normalization curves:** the draft Wordle and Connections curves above are guesses. Revisit them with real data so no game dominates the overall ranking.
 4. **Edits and deletes:** should users be able to delete or replace a submission after the day ends?

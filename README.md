@@ -2,7 +2,7 @@
 
 A website where you paste the share text from daily puzzle games (Wordle, Connections, Krillion, TimeGuesser, and more) and see how you rank against your friends, both per game and overall.
 
-> **Status:** Planning. No application code yet. See [PLAN.md](./PLAN.md) for the full design and roadmap.
+> **Status:** M0 and M1 done (scaffold and parsers for Wordle, Connections, Krillion). The `/submit` page parses and previews pastes locally; saving, accounts and leaderboards come next. See [PLAN.md](./PLAN.md) for the full design and roadmap.
 
 ---
 
@@ -43,7 +43,7 @@ Both results are detected, parsed and previewed before you submit.
 | Wordle       | `Wordle 1,284 3/6`              | Guesses used (X/6 counts as a fail) |
 | Connections  | Puzzle # and the color grid     | Mistakes made and groups solved   |
 | Krillion     | `Krillion #166`, total score line, tier emoji grid | Total score out of the max (100 per answer) |
-| TimeGuesser  | Share text *(format TBD)*       | Total points out of the maximum   |
+| TimeGuesser  | *Not yet supported (needs share-text samples)* | Total points out of the maximum   |
 
 Each game is a self-contained plugin (parser plus scorer), so adding a new game takes one file and a few test fixtures. See [Adding a game](#adding-a-game).
 
@@ -59,7 +59,7 @@ Each game is a self-contained plugin (parser plus scorer), so adding a new game 
 | Styling      | Tailwind CSS                                |
 | Backend      | Supabase (Postgres, Auth, Row Level Security, Edge Functions) |
 | Testing      | Vitest, React Testing Library, Playwright (e2e) |
-| Tooling      | ESLint, Prettier, pnpm                      |
+| Tooling      | ESLint, npm                                 |
 | Hosting      | Vercel or Netlify (frontend), Supabase (backend) |
 
 ---
@@ -98,60 +98,55 @@ leaderboard/
 
 ## Getting started
 
-> These steps apply once the project is scaffolded (Milestone 0 in PLAN.md).
-
 ### Prerequisites
 
 - Node.js 20+
-- pnpm (`npm i -g pnpm`)
-- [Supabase CLI](https://supabase.com/docs/guides/cli) (for running the backend locally)
+- [Supabase CLI](https://supabase.com/docs/guides/cli) (from Milestone 2, for running the backend locally)
 
 ### Setup
 
 ```bash
 git clone <repo-url>
 cd leaderboard
-pnpm install
-
-# Start a local Supabase stack and apply migrations
-supabase start
-supabase db reset
-
-# Configure environment
-cp .env.example .env.local
-# then fill in VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
-
-pnpm dev
+npm install
+npm run dev
 ```
+
+Then open http://localhost:5173/submit and paste some share text.
+
+From Milestone 2 you'll also need to start a local Supabase stack (`supabase start`) and copy `.env.example` to `.env.local` with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
 
 ### Scripts
 
-| Command          | Description                    |
-|------------------|--------------------------------|
-| `pnpm dev`       | Start the dev server           |
-| `pnpm build`     | Type-check and build for production |
-| `pnpm test`      | Run unit tests (Vitest)        |
-| `pnpm test:e2e`  | Run end-to-end tests (Playwright) |
-| `pnpm lint`      | Lint and format check          |
-| `pnpm db:types`  | Regenerate TypeScript types from the database schema |
+| Command              | Description                         |
+|----------------------|-------------------------------------|
+| `npm run dev`        | Start the dev server                |
+| `npm run build`      | Type-check and build for production |
+| `npm test`           | Run unit tests (Vitest)             |
+| `npm run test:watch` | Run unit tests in watch mode        |
+| `npm run typecheck`  | Type-check only                     |
+| `npm run lint`       | Lint                                |
 
 ---
 
 ## Adding a game
 
 1. Create `src/games/<game-id>/`.
-2. Implement the `GamePlugin` interface:
+2. Implement the `GamePlugin` interface from `src/games/types.ts`:
    ```ts
    export interface GamePlugin {
      id: string;                         // "wordle"
      name: string;                       // "Wordle"
      url: string;                        // link to the game
-     detect(text: string): boolean;      // is this share text from this game?
+     icon: string;                       // emoji shown in the UI
+     lowerIsBetter: boolean;             // for displaying raw scores
+     headerPattern: RegExp;              // matches the first line of the share text
      parse(text: string): ParsedResult;  // puzzle id/date, raw score, details
      normalize(result: ParsedResult): number; // 0–100, higher is better
    }
    ```
-3. Add real share-text samples to `fixtures/` and write parser tests against them.
+   `headerPattern` is used both to detect the game and to split a paste containing several games.
+3. Write `<game-id>.test.ts` next to it, using real share-text samples.
 4. Register the plugin in `src/games/registry.ts`.
 
 ---
