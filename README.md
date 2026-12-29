@@ -1,18 +1,30 @@
-# Daily Games Leaderboard
+# Starboard
 
-A website where you paste the share text from daily puzzle games (Wordle, Connections, Krillion, TimeGuesser, and more) and see how you rank against your friends, both per game and overall.
+```
+  ########  ##########    ######    ########    ########      ######      ######    ########    ########
+##              ##      ##      ##  ##      ##  ##      ##  ##      ##  ##      ##  ##      ##  ##      ##
+  ######        ##      ##########  ########    ########    ##      ##  ##########  ########    ##      ##
+        ##      ##      ##      ##  ##    ##    ##      ##  ##      ##  ##      ##  ##    ##    ##      ##
+########        ##      ##      ##  ##      ##  ########      ######    ##      ##  ##      ##  ########
+```
 
-> **Status:** M0–M3 done: parsers for Wordle, Connections and Krillion, accounts, saving scores, groups with invite links, and leaderboards. Stats and polish come next. See [PLAN.md](./PLAN.md) for the full design and roadmap.
+A daily puzzle leaderboard that looks like an arcade space shooter. Paste the share text from Wordle, Connections or Krillion and see how you rank against your friends, per game and overall.
+
+![The leaderboard: six players' ships racing toward 100, under a row of ASCII aliens](docs/leaderboard.png)
+
+> **Status:** accounts, score submission, history, groups with invite links, and leaderboards all work. Stats and more games come next. See [PLAN.md](./PLAN.md) for the design and roadmap.
 
 ---
 
 ## What it does
 
-1. **Paste your results.** Copy the "Share" text a game gives you and paste it in. You can paste several games at once.
-2. **Automatic parsing.** The app works out which game each result came from, the puzzle number or date, and your score.
-3. **Normalized scoring.** Every game is scored differently (guesses, mistakes, points, distance), so each result is converted to a common 0–100 scale. That makes scores comparable across games.
-4. **Friend leaderboards.** Create or join a group with an invite link. Each group gets daily, weekly, monthly and all-time rankings, per game and overall.
-5. **History and stats.** Streaks, averages, score distributions and head-to-head records.
+1. **Paste your results.** Copy the "Share" text a game gives you and paste it in, one game or several at once. Each game you paste gets locked on as a target.
+2. **Check the preview.** The app works out the game, puzzle number and score before anything is saved.
+3. **Fire.** Saving destroys the targets and takes you to today's leaderboard for the group you last viewed. A puzzle you already submitted is skipped, not counted twice.
+4. **Race your friends.** Create a group and share its invite link. Each group ranks its members for **today**, **this month** (the calendar month) and **all time**.
+5. **Look back.** The history page lists every score you've submitted, and lets you delete one.
+
+![Adding scores: Wordle and Krillion locked on as targets, Connections already destroyed](docs/add-scores.png)
 
 ### Example input
 
@@ -32,64 +44,90 @@ Puzzle #512
 🟪🟪🟪🟪
 ```
 
-Both results are detected, parsed and previewed before you submit.
+---
+
+## Pages
+
+| Path           | Page |
+|----------------|------|
+| `/`            | Title screen with login when signed out; paste box and today's targets when signed in |
+| `/board`       | Opens the leaderboard for the group you last viewed |
+| `/groups`      | Your groups, with player counts and your rank today; create or join a group |
+| `/groups/:id`  | Leaderboard, filtered by game and period |
+| `/history`     | Every score you've submitted |
+| `/join/:code`  | Invite link landing page |
+
+The leaderboard has two views. **Race** is a table where each player's ship flies toward 100. **Battle** puts every ship at the height of its score, and is available on tablets and computers. `?period=today|month|all` and `?view=battle` in the URL set the filters, so a view can be linked to.
 
 ---
 
-## Supported games (initial)
+## Scoring
 
-| Game         | Score parsed from               | Normalized score is based on      |
-|--------------|---------------------------------|-----------------------------------|
-| Wordle       | `Wordle 1,284 3/6`              | Guesses used (X/6 counts as a fail) |
-| Connections  | Puzzle # and the color grid     | Mistakes made and groups solved   |
-| Krillion     | `Krillion #166`, total score line, tier emoji grid | Total score out of the max (100 per answer) |
-| TimeGuesser  | *Not yet supported (needs share-text samples)* | Total points out of the maximum   |
+Games score in different units, so every result is converted to 0–100:
 
-Each game is a self-contained plugin (parser plus scorer), so adding a new game takes one file and a few test fixtures. See [Adding a game](#adding-a-game).
+| Game        | 0–100 score |
+|-------------|-------------|
+| Wordle      | 1 guess = 100, 2 = 90, 3 = 75, 4 = 60, 5 = 40, 6 = 20, failed = 0 |
+| Connections | 100 minus 25 per mistake, failed = 0 |
+| Krillion    | Total score out of the 700 maximum |
+
+Players are ranked by average. For "overall", each game is averaged first and then those averages are averaged, so every game counts equally no matter how often it's played. Days you skip don't count against you, and tied players share a rank.
+
+TimeGuesser is planned, but needs real share-text samples first.
+
+---
+
+## Design
+
+- **Look:** ASCII sprites, a starfield and faint scanlines on near-black. Press Start 2P for headings and scores, VT323 for everything else.
+- **Game colors:** Wordle green, Connections purple, Krillion orange.
+- **Phones:** the menu becomes a bottom tab bar and the leaderboard stacks to fit without sideways scrolling.
+- **Accessibility:** animations stop when the system's reduced motion setting is on, and ASCII art is hidden from screen readers.
+
+| To change            | Edit |
+|----------------------|------|
+| App name             | `src/config.ts`, and the `<title>` in `index.html` (the logo redraws itself) |
+| Colors, fonts, animations | `src/index.css` |
+| Sprites and lettering | `src/lib/ascii.ts` |
+| Game icons           | `src/components/GameIcon.tsx` |
+| Game colors          | `src/lib/gameColor.ts` |
+| Shared button, input and box styles | `src/components/ui.ts` |
 
 ---
 
 ## Tech stack
 
-| Layer        | Choice                                      |
-|--------------|---------------------------------------------|
-| Frontend     | React 18, TypeScript, Vite                  |
-| Routing      | React Router                                |
-| Data fetching| TanStack Query                              |
-| Styling      | Tailwind CSS                                |
-| Backend      | Supabase (Postgres, Auth, Row Level Security, Edge Functions) |
-| Testing      | Vitest, React Testing Library, Playwright (e2e) |
-| Tooling      | ESLint, npm                                 |
-| Hosting      | Vercel or Netlify (frontend), Supabase (backend) |
+| Layer         | Choice |
+|---------------|--------|
+| Frontend      | React 19, TypeScript, Vite |
+| Routing       | React Router |
+| Data fetching | TanStack Query |
+| Styling       | Tailwind CSS 4 |
+| Backend       | Supabase (Postgres, Auth, Row Level Security) |
+| Testing       | Vitest, React Testing Library |
+| Tooling       | ESLint, npm |
 
 ---
 
-## Project structure (planned)
+## Project structure
 
 ```
 leaderboard/
 ├── src/
-│   ├── app/              # App shell, routes, providers
-│   ├── pages/            # Route-level pages (Dashboard, Submit, Group, Profile)
-│   ├── components/       # Shared UI components
+│   ├── app/              # App shell: menu, tab bar, routes
+│   ├── pages/            # Home, Group, Groups, History, Join
+│   ├── components/       # Starfield, score readout, sprites, game icons, shared styles
 │   ├── features/
-│   │   ├── auth/
-│   │   ├── submit/       # Paste box, parse preview, submission
-│   │   ├── groups/       # Create/join groups, invites
-│   │   └── leaderboard/  # Ranking tables, filters, charts
-│   ├── games/            # One folder per game: parser, scorer, fixtures, tests
-│   │   ├── wordle/
-│   │   ├── connections/
-│   │   ├── krillion/
-│   │   ├── timeguesser/
-│   │   ├── registry.ts   # List of all game plugins
-│   │   └── types.ts      # GamePlugin interface
-│   ├── lib/              # Supabase client, date utils, ranking math
-│   └── types/            # Shared/generated DB types
-├── supabase/
-│   ├── migrations/       # SQL schema and RLS policies
-│   └── functions/        # Edge functions (server-side parse/validate)
-├── tests/e2e/
+│   │   ├── auth/         # Session and login form
+│   │   ├── groups/       # Create, join and leave groups
+│   │   ├── leaderboard/  # Race table and battle view
+│   │   ├── scores/       # Save, load and delete scores
+│   │   └── submit/       # Paste box, preview and firing
+│   ├── games/            # One folder per game: parser, scoring, tests
+│   ├── lib/              # Supabase client, dates, ranking, ASCII art
+│   └── test/             # Test setup and Supabase mock
+├── docs/                 # README screenshots (made-up players)
+├── supabase/migrations/  # Database schema and access rules
 ├── PLAN.md
 └── README.md
 ```
@@ -98,31 +136,22 @@ leaderboard/
 
 ## Getting started
 
-### Prerequisites
+You need Node.js 20.19+ or 22.12+, a [Supabase](https://supabase.com) project, and the [Supabase CLI](https://supabase.com/docs/guides/cli).
 
-- Node.js 20+
-- [Supabase CLI](https://supabase.com/docs/guides/cli) (from Milestone 2, for running the backend locally)
-
-### Setup
-
-```bash
-git clone <repo-url>
-cd leaderboard
-npm install
-npm run dev
-```
-
-Then open http://localhost:5173/submit and paste some share text.
-
-You also need a Supabase project:
-
-1. Copy `.env.example` to `.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (the Supabase dashboard's **Connect** button shows both).
-2. Link the Supabase CLI to your project and apply the migrations (one-time login and link; after that only `npm run db:push`):
+1. Install:
+   ```bash
+   git clone https://github.com/narang-an/leaderboard.git
+   cd leaderboard
+   npm install
+   ```
+2. Copy `.env.example` to `.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (the Supabase dashboard's **Connect** button shows both).
+3. Link the CLI to your project and create the tables. Logging in and linking are one-time; after that, only `npm run db:push` is needed for new migrations.
    ```bash
    supabase login
    supabase link --project-ref <your-project-ref>   # asks for the database password
    npm run db:push
    ```
+4. Run `npm run dev` and open http://localhost:5173.
 
 ### Scripts
 
@@ -147,7 +176,7 @@ You also need a Supabase project:
      id: string;                         // "wordle"
      name: string;                       // "Wordle"
      url: string;                        // link to the game
-     icon: string;                       // emoji shown in the UI
+     icon: string;                       // emoji
      lowerIsBetter: boolean;             // for displaying raw scores
      headerPattern: RegExp;              // matches the first line of the share text
      parse(text: string): ParsedResult;  // puzzle id/date, raw score, details
@@ -157,19 +186,23 @@ You also need a Supabase project:
    `headerPattern` is used both to detect the game and to split a paste containing several games.
 3. Write `<game-id>.test.ts` next to it, using real share-text samples.
 4. Register the plugin in `src/games/registry.ts`.
+5. Optionally, give it an ASCII icon in `src/components/GameIcon.tsx` and a color in `src/lib/gameColor.ts`. Without them it gets a plain ship and white text. The history page also has a `describe` function for showing raw scores nicely ("4/6", "1 mistake").
 
 ---
 
 ## Roadmap
 
-See [PLAN.md](./PLAN.md#milestones). In short:
+Done: parsers, accounts, score submission, groups, leaderboards, and the arcade redesign.
 
-- **M0:** Scaffold (Vite, TS, Tailwind, Supabase, CI)
-- **M1:** Parsers for the 4 launch games, with tests
-- **M2:** Auth and score submission
-- **M3:** Groups and leaderboards
-- **M4:** Stats, history, polish
-- **M5:** More games, PWA, notifications
+Next:
+
+- Stats: streaks, averages, charts and head-to-head records
+- A minimum number of games to qualify for the monthly and all-time rankings
+- Re-checking submitted scores on the server
+- More games, starting with TimeGuesser
+- Installable app and reminders
+
+See [PLAN.md](./PLAN.md#9-milestones) for details.
 
 ---
 
