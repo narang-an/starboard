@@ -209,14 +209,15 @@ Two options, which can be toggled in the UI:
 ### Routes
 | Path | Page |
 |---|---|
-| `/` | Dashboard: today's status per game, quick paste box, group snapshots |
-| `/submit` | Full paste and preview page |
+| `/` | Title screen with login when signed out; paste box when signed in. Submitting goes to the last-viewed group's leaderboard for today. |
 | `/groups` | List, create, join |
-| `/groups/:id` | Leaderboard with game, period and mode filters |
-| `/groups/:id/settings` | Invite link, members, scoring settings |
-| `/u/:userId` | Profile, stats, history |
+| `/groups/:id?period=today` | Arcade-style high score table with game, period and mode filters |
+| `/board` | Redirects to the last-viewed group's leaderboard |
+| `/history` | My scores, with delete |
 | `/join/:code` | Invite landing |
-| `/login` | Auth |
+| `/login`, `/submit` | Redirect to `/` |
+
+**Visual style:** retro arcade cabinet. Press Start 2P for headings and scores, VT323 for everything else, near-black background with flat green / cyan / coral, notched pixel frames, faint scanlines. ASCII art (sprites, block lettering, power bars) comes from `src/lib/ascii.ts`; game icons are in `src/components/GameIcon.tsx`. Colors are Tailwind theme tokens in `src/index.css`; shared class strings live in `src/components/ui.ts`. On phones the menu becomes a bottom tab bar.
 
 ### Key components
 - `PasteBox`: textarea with live parse preview (debounced).

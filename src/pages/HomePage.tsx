@@ -1,128 +1,74 @@
-import { useMemo } from 'react';
-import { Link } from 'react-router-dom';
-import { buttonClass, cardClass } from '../components/ui';
+import { Navigate, useLocation } from 'react-router-dom';
+import { Sprite } from '../components/Sprite';
+import { headlineClass, pageClass } from '../components/ui';
+import { APP_NAME } from '../config';
 import { useAuth } from '../features/auth/AuthContext';
-import { useGroup, useMyGroups } from '../features/groups/hooks';
-import { useMembersScores } from '../features/leaderboard/hooks';
-import { useMyScores } from '../features/scores/hooks';
-import { GAMES } from '../games/registry';
-import { todayLocal } from '../lib/dates';
-import { rankGroup } from '../lib/ranking';
+import { LoginForm } from '../features/auth/LoginForm';
+import { SubmitPanel } from '../features/submit/SubmitPanel';
+import { banner } from '../lib/ascii';
 
+function greeting(now = new Date()): string {
+  const h = now.getHours();
+  return h < 5 ? 'up late' : h < 12 ? 'good morning' : h < 18 ? 'good afternoon' : 'good evening';
+}
+
+/** Signed out: title screen with login. Signed in: paste scores. */
 export function HomePage() {
-  const { user } = useAuth();
-  return user ? <Dashboard /> : <Welcome />;
-}
+  const { user, loading } = useAuth();
+  const location = useLocation();
+  const from = (location.state as { from?: string } | null)?.from;
 
-function Welcome() {
+  // Came here from a protected page (e.g. an invite link) and just signed in: go back.
+  if (user && from && from !== '/') return <Navigate to={from} replace />;
+
+  if (loading) return <p className="text-muted">loading...</p>;
+  if (!user) return <TitleScreen />;
+
+  const name = (user.user_metadata as { display_name?: string } | undefined)?.display_name;
+
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Compare your daily game scores with friends</h1>
-      <p className="text-zinc-600 dark:text-zinc-400">
-        Paste the share text from any supported game, join a group with your friends, and see who's on top.
-      </p>
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {GAMES.map((g) => (
-          <li key={g.id} className={cardClass}>
-            <span className="mr-2 text-xl">{g.icon}</span>
-            <span className="font-medium">{g.name}</span>
-          </li>
-        ))}
-      </ul>
-      <div className="flex gap-3">
-        <Link to="/login" className={buttonClass}>
-          Sign in
-        </Link>
-        <Link to="/submit" className="px-4 py-2 font-medium underline">
-          Try pasting a score
-        </Link>
+    <div className={`${pageClass} max-w-[712px]`}>
+      <div className="text-center">
+        <p className="text-muted">
+          {greeting()}
+          {name ? `, ${name}` : ''}
+        </p>
+        <h1 className={`${headlineClass} text-green max-md:text-base`}>HOW'D YOU DO TODAY?</h1>
       </div>
+      <SubmitPanel />
     </div>
   );
 }
 
-function Dashboard() {
-  const today = todayLocal();
-  const { data: myScores } = useMyScores();
-  const { data: groups } = useMyGroups();
-  const doneToday = new Set(myScores?.filter((s) => s.puzzle_date === today).map((s) => s.game_id));
+const LOGO = 'ascii block text-green';
 
+function TitleScreen() {
+  // Two lines on phones so the letters can be big; one line when there's room.
+  const half = Math.ceil(APP_NAME.length / 2);
+  const sprite = 'text-[10px] md:text-[14px]';
   return (
-    <div className="space-y-8">
-      <section className="space-y-3">
-        <div className="flex items-center">
-          <h1 className="mr-auto text-2xl font-bold">Today</h1>
-          <Link to="/submit" className={buttonClass}>
-            Paste scores
-          </Link>
-        </div>
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {GAMES.map((g) => {
-            const done = doneToday.has(g.id);
-            return (
-              <li key={g.id} className={`${cardClass} flex items-center gap-2`}>
-                <span className="text-xl">{g.icon}</span>
-                <span className="mr-auto font-medium">{g.name}</span>
-                <span className={done ? 'text-green-600' : 'text-zinc-400'}>
-                  {done ? '✓ Done' : 'Not yet'}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="text-xl font-bold">Your groups today</h2>
-        {groups?.length === 0 && (
-          <p className="text-zinc-600 dark:text-zinc-400">
-            <Link to="/groups" className="underline">
-              Create or join a group
-            </Link>{' '}
-            to compare with friends.
-          </p>
-        )}
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {groups?.map((g) => (
-            <GroupSnapshot key={g.id} groupId={g.id} today={today} />
-          ))}
-        </ul>
-      </section>
+    <div className="flex flex-col items-center gap-6 pt-6 md:gap-10 md:pt-14">
+      <div aria-hidden className="flex animate-march items-end gap-5 md:gap-14">
+        <Sprite name="ship" className={`${sprite} text-cyan`} />
+        <Sprite name="crab" className={`${sprite} hidden text-coral md:block`} />
+        <Sprite name="trophy" className={`${sprite} text-green`} />
+        <Sprite name="crab" className={`${sprite} text-coral`} />
+        <Sprite name="ship" className={`${sprite} hidden text-cyan md:block`} />
+      </div>
+      <h1>
+        <span className="sr-only">{APP_NAME}</span>
+        <span aria-hidden className="flex flex-col items-center gap-3.5 md:hidden">
+          <span className={`${LOGO} text-lg`}>{banner(APP_NAME.slice(0, half))}</span>
+          <span className={`${LOGO} text-lg`}>{banner(APP_NAME.slice(half))}</span>
+        </span>
+        <span aria-hidden className={`${LOGO} hidden text-[20px] md:block lg:text-2xl`}>
+          {banner(APP_NAME)}
+        </span>
+      </h1>
+      <p className="max-w-[280px] text-center text-balance md:max-w-none md:text-3xl">
+        Daily puzzles, ranked against your friends.
+      </p>
+      <LoginForm />
     </div>
-  );
-}
-
-function GroupSnapshot({ groupId, today }: { groupId: string; today: string }) {
-  const { data: group } = useGroup(groupId);
-  const memberIds = useMemo(() => group?.members.map((m) => m.user_id) ?? [], [group]);
-  const { data: scores } = useMembersScores(groupId, memberIds, today);
-  const top = useMemo(
-    () =>
-      rankGroup(scores ?? [], memberIds, { gameId: null, mode: 'average' })
-        .filter((s) => s.rank !== null)
-        .slice(0, 3),
-    [scores, memberIds],
-  );
-  const names = new Map(group?.members.map((m) => [m.user_id, m.display_name]) ?? []);
-
-  return (
-    <li>
-      <Link to={`/groups/${groupId}`} className={`${cardClass} block space-y-2 hover:border-zinc-400`}>
-        <div className="font-semibold">{group?.name ?? '…'}</div>
-        {top.length === 0 ? (
-          <p className="text-sm text-zinc-500">No scores yet today.</p>
-        ) : (
-          <ol className="space-y-1 text-sm">
-            {top.map((s) => (
-              <li key={s.userId} className="flex">
-                <span className="w-6 tabular-nums">{s.rank}.</span>
-                <span className="mr-auto">{names.get(s.userId)}</span>
-                <span className="font-medium tabular-nums">{s.score?.toFixed(1)}</span>
-              </li>
-            ))}
-          </ol>
-        )}
-      </Link>
-    </li>
   );
 }

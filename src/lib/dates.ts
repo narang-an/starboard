@@ -23,3 +23,13 @@ export function periodStart(period: Period, today: string = todayLocal()): strin
   d.setUTCDate(d.getUTCDate() - back);
   return d.toISOString().slice(0, 10);
 }
+
+/** "Dec 29", or "Dec 29, 2025" when it isn't this year. */
+export function formatDay(iso: string, today: string = todayLocal()): string {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {
+    timeZone: 'UTC',
+    month: 'short',
+    day: 'numeric',
+    year: iso.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric',
+  });
+}

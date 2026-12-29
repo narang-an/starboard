@@ -1,5 +1,110 @@
 @import 'tailwindcss';
 
+/* Use as bg-ink, text-muted, font-pixel, etc. */
+@theme {
+  --font-pixel: 'Press Start 2P', monospace; /* headings, scores, buttons */
+  --font-mono: 'VT323', ui-monospace, Menlo, monospace; /* everything else, incl. ASCII art */
+
+  --color-ink: #0a0911; /* page background */
+  --color-panel: #15131f; /* boxes */
+  --color-chip: #211e2e; /* unselected controls */
+  --color-raised: #2a2638; /* highlighted rows, secondary buttons */
+  --color-line: #3a354c; /* dividers */
+  --color-edge: #7a7592; /* input outlines */
+  --color-fg: #f4f1e8; /* primary text */
+  --color-muted: #a9a6bc; /* secondary text */
+  --color-green: #6be88f;
+  --color-green-dark: #23803f; /* button underside */
+  --color-cyan: #4fe3f2;
+  --color-coral: #ff7a7f;
+  --color-gold: #d9b44a; /* only the Wordle icon's middle tile */
+}
+
+/* Notched "pixel corner" frame. Set --box to change its color. */
+@utility pixel-box {
+  margin: 4px;
+  box-shadow:
+    0 -4px 0 var(--box, var(--color-cyan)),
+    0 4px 0 var(--box, var(--color-cyan)),
+    -4px 0 0 var(--box, var(--color-cyan)),
+    4px 0 0 var(--box, var(--color-cyan));
+}
+
+/* ASCII art: two characters across by one line down makes a square. */
+@utility ascii {
+  font-family: var(--font-mono);
+  line-height: 0.8 !important; /* text-lg etc. would otherwise stretch it */
+  text-align: left;
+  white-space: pre;
+}
+
+@utility animate-march {
+  animation: march 4s steps(6) infinite alternate;
+}
+
+@utility animate-blink {
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes march {
+  from {
+    transform: translateX(-24px);
+  }
+  to {
+    transform: translateX(24px);
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-march,
+  .animate-blink {
+    animation: none;
+  }
+}
+
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--color-ink);
+  color: var(--color-fg);
+  font-family: var(--font-mono);
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+@media (min-width: 48rem) {
+  body {
+    font-size: 24px;
+  }
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-fg);
+  outline-offset: 4px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-cyan) 35%, transparent);
+}
+
+/* Faint CRT scanlines over everything. */
+.scanlines {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.2) 0 1px, transparent 1px 4px);
 }

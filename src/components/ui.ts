@@ -1,20 +1,26 @@
 // Shared Tailwind class strings.
 
-export const buttonClass =
-  'inline-block rounded-md bg-zinc-900 px-4 py-2 font-medium text-white disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-900';
-
-export const secondaryButtonClass =
-  'inline-block rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 disabled:opacity-40 dark:border-zinc-700 dark:hover:bg-zinc-800';
+/** Box with a notched pixel frame. Cyan by default; add coralBox for coral. */
+export const panelClass = 'pixel-box bg-panel';
+export const coralBox = '[--box:var(--color-coral)]';
 
 export const inputClass =
-  'w-full rounded-md border border-zinc-300 bg-white px-3 py-2 dark:border-zinc-700 dark:bg-zinc-900';
+  'block min-h-12 w-full min-w-0 bg-ink px-3.5 text-fg shadow-[inset_0_0_0_2px_var(--color-edge)] placeholder:text-muted';
 
-export const cardClass =
-  'rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900';
+export const buttonClass =
+  'inline-flex min-h-13 items-center justify-center bg-green px-6 font-pixel text-sm text-ink uppercase shadow-[0_6px_0_var(--color-green-dark)] hover:brightness-110 active:translate-y-1 active:shadow-[0_2px_0_var(--color-green-dark)] disabled:cursor-not-allowed disabled:opacity-40';
 
-export const segmentClass = (active: boolean) =>
-  `rounded-md px-3 py-1.5 text-sm font-medium ${
-    active
-      ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
-      : 'text-zinc-600 hover:bg-zinc-200 dark:text-zinc-400 dark:hover:bg-zinc-800'
-  }`;
+export const secondaryButtonClass =
+  'inline-flex min-h-11 items-center justify-center bg-raised px-4 text-fg hover:bg-line disabled:opacity-40';
+
+export const quietButtonClass =
+  'inline-flex min-h-11 items-center justify-center px-3 text-muted hover:text-fg disabled:opacity-40';
+
+export const linkClass = 'text-cyan underline underline-offset-4 hover:text-fg';
+
+export const headlineClass = 'font-pixel text-[22px] leading-normal md:text-3xl md:leading-normal';
+
+export const noticeClass = 'pixel-box bg-panel px-4 py-2 text-green [--box:var(--color-green)]';
+
+/** Page column; pages choose their own max width. */
+export const pageClass = 'mx-auto flex flex-col gap-5 pt-2 md:gap-8 md:pt-6';
