@@ -5,7 +5,6 @@ import { Segmented } from '../components/Segmented';
 import { Sprite } from '../components/Sprite';
 import {
   buttonClass,
-  headlineClass,
   linkClass,
   noticeClass,
   pageClass,
@@ -130,10 +129,7 @@ export function GroupPage() {
         <Sprite name="bug" className="hidden text-[8px] text-cyan md:block" />
       </div>
 
-      <div className="text-center">
-        <h1 className={`${headlineClass} text-coral`}>TOP PILOTS</h1>
-        <p className="text-[26px] leading-tight break-words md:text-[28px]">{group.name}</p>
-      </div>
+      <h1 className="text-center text-[26px] leading-tight break-words md:text-[28px]">{group.name}</h1>
 
       <div className="flex flex-col gap-1.5 md:flex-row md:flex-wrap md:justify-center md:gap-x-4 md:gap-y-3">
         <Segmented label="Game" value={game} options={GAME_OPTIONS} onChange={setGame} />
