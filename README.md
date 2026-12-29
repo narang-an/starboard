@@ -117,7 +117,12 @@ Then open http://localhost:5173/submit and paste some share text.
 You also need a Supabase project:
 
 1. Copy `.env.example` to `.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (the Supabase dashboard's **Connect** button shows both).
-2. In the Supabase SQL editor, run each file in `supabase/migrations/` in order.
+2. Link the Supabase CLI to your project and apply the migrations (one-time login and link; after that only `npm run db:push`):
+   ```bash
+   supabase login
+   supabase link --project-ref <your-project-ref>   # asks for the database password
+   npm run db:push
+   ```
 
 ### Scripts
 
@@ -129,6 +134,7 @@ You also need a Supabase project:
 | `npm run test:watch` | Run unit tests in watch mode        |
 | `npm run typecheck`  | Type-check only                     |
 | `npm run lint`       | Lint                                |
+| `npm run db:push`    | Apply new migrations in `supabase/migrations/` to the linked Supabase project |
 
 ---
 
