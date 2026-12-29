@@ -5,11 +5,10 @@ import { useRenameGroup } from './hooks';
 interface Props {
   groupId: string;
   name: string;
-  canRename: boolean;
 }
 
-/** The group's name, with a rename form for its owner. */
-export function GroupName({ groupId, name, canRename }: Props) {
+/** Rename button for a wrapping flex row; its form opens on a line of its own below the row. */
+export function RenameGroup({ groupId, name }: Props) {
   const rename = useRenameGroup();
   const [draft, setDraft] = useState<string | null>(null);
 
@@ -28,19 +27,14 @@ export function GroupName({ groupId, name, canRename }: Props) {
 
   if (draft === null) {
     return (
-      <div className="flex flex-wrap items-center justify-center">
-        <p className="min-w-0 text-[26px] leading-tight break-words md:text-[28px]">{name}</p>
-        {canRename && (
-          <button type="button" onClick={() => setDraft(name)} className={quietButtonClass}>
-            rename
-          </button>
-        )}
-      </div>
+      <button type="button" onClick={() => setDraft(name)} className={quietButtonClass}>
+        rename group
+      </button>
     );
   }
 
   return (
-    <form onSubmit={onSubmit} className="mx-auto mt-2 flex max-w-[480px] flex-wrap items-center justify-center gap-2.5">
+    <form onSubmit={onSubmit} className="order-last flex w-full flex-wrap items-center justify-center gap-2.5 md:flex-nowrap md:justify-start">
       <input
         aria-label="Group name"
         autoFocus
@@ -49,7 +43,7 @@ export function GroupName({ groupId, name, canRename }: Props) {
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
         onKeyDown={(e) => e.key === 'Escape' && close()}
-        className={inputClass}
+        className={`${inputClass} md:max-w-[480px]`}
       />
       <button type="submit" disabled={rename.isPending || !draft.trim()} className={secondaryButtonClass}>
         {rename.isPending ? 'saving...' : 'save'}
@@ -58,7 +52,7 @@ export function GroupName({ groupId, name, canRename }: Props) {
         cancel
       </button>
       {rename.isError && (
-        <p role="alert" className="w-full text-coral">
+        <p role="alert" className="w-full text-coral md:w-auto">
           couldn't rename group: {rename.error.message}
         </p>
       )}

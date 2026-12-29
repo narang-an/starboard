@@ -13,8 +13,8 @@ import {
   secondaryButtonClass,
 } from '../components/ui';
 import { useAuth } from '../features/auth/AuthContext';
-import { GroupName } from '../features/groups/GroupName';
 import { inviteUrl, useGroup, useLeaveGroup } from '../features/groups/hooks';
+import { RenameGroup } from '../features/groups/RenameGroup';
 import { BattleView } from '../features/leaderboard/BattleView';
 import { LeaderboardTable } from '../features/leaderboard/LeaderboardTable';
 import { useMembersScores } from '../features/leaderboard/hooks';
@@ -132,7 +132,7 @@ export function GroupPage() {
 
       <div className="text-center">
         <h1 className={`${headlineClass} text-coral`}>TOP PILOTS</h1>
-        <GroupName key={group.id} groupId={group.id} name={group.name} canRename={isOwner} />
+        <p className="text-[26px] leading-tight break-words md:text-[28px]">{group.name}</p>
       </div>
 
       <div className="flex flex-col gap-1.5 md:flex-row md:flex-wrap md:justify-center md:gap-x-4 md:gap-y-3">
@@ -181,6 +181,7 @@ export function GroupPage() {
         <button type="button" onClick={copyInvite} className={`${secondaryButtonClass} min-h-13 max-md:w-full`}>
           {copied ? 'copied!' : 'copy invite link'}
         </button>
+        {isOwner && <RenameGroup key={group.id} groupId={group.id} name={group.name} />}
         <button type="button" onClick={onLeave} disabled={leave.isPending} className={quietButtonClass}>
           leave group
         </button>
