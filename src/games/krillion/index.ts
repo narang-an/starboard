@@ -28,7 +28,7 @@ const MAX_SCORE = QUESTIONS * 100;
 export const krillion: GamePlugin = {
   id: 'krillion',
   name: 'Krillion',
-  url: '', // TODO: add the game's URL
+  url: 'https://krillion.io/',
   icon: '🦐',
   lowerIsBetter: false,
   headerPattern: /^Krillion\s+#[\d,.]+/im,
