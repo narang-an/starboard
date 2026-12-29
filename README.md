@@ -2,7 +2,7 @@
 
 A website where you paste the share text from daily puzzle games (Wordle, Connections, Krillion, TimeGuesser, and more) and see how you rank against your friends, both per game and overall.
 
-> **Status:** M0 and M1 done (scaffold and parsers for Wordle, Connections, Krillion). The `/submit` page parses and previews pastes locally; saving, accounts and leaderboards come next. See [PLAN.md](./PLAN.md) for the full design and roadmap.
+> **Status:** M0–M2 done: parsers for Wordle, Connections and Krillion, accounts, saving scores and a history page. Groups and leaderboards come next. See [PLAN.md](./PLAN.md) for the full design and roadmap.
 
 ---
 
@@ -114,7 +114,10 @@ npm run dev
 
 Then open http://localhost:5173/submit and paste some share text.
 
-From Milestone 2 you'll also need to start a local Supabase stack (`supabase start`) and copy `.env.example` to `.env.local` with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+You also need a Supabase project:
+
+1. Copy `.env.example` to `.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (the Supabase dashboard's **Connect** button shows both).
+2. In the Supabase SQL editor, run each file in `supabase/migrations/` in order.
 
 ### Scripts
 

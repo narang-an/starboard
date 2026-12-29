@@ -254,13 +254,13 @@ Two options, which can be toggled in the UI:
 - Multi-paste splitter (`parsePaste`)
 - A standalone `/submit` page that parses and previews locally
 
-### M2: Auth and submission
-- Supabase project and local CLI setup, `.env.example`
-- GitHub Actions CI
-- Supabase Auth (magic link and Google)
-- Profiles, onboarding
-- `scores` table, RLS, `submit-scores` Edge Function
-- Duplicate handling, "My history" list
+### M2: Auth and submission ✅
+- Hosted Supabase project, `.env.example`
+- Email and password sign-in (magic link and Google later)
+- Profiles, created automatically on sign-up
+- `scores` table with RLS; the browser inserts parsed scores directly for now
+- Duplicate handling, "My scores" history page with delete
+- Still to do: GitHub Actions CI; `submit-scores` Edge Function that re-parses on the server
 
 ### M3: Groups and leaderboards
 - Groups, invite codes, join flow
