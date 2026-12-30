@@ -14,6 +14,8 @@ export function useMyScores() {
       const { data, error } = await supabase
         .from('scores')
         .select('*')
+        // Row security also lets us read group members' scores, so filter to our own.
+        .eq('user_id', user!.id)
         .order('puzzle_date', { ascending: false })
         .order('game_id');
       if (error) throw error;
